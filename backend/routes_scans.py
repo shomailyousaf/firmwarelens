@@ -138,9 +138,12 @@ def report_pdf(scan_id: str, request: Request, conn: sqlite3.Connection = Depend
     return _export("pdf", scan_id, request, conn, user)
 
 
-def _stages_stopped(message: str) -> list[dict]:
-    return [{"key": key, "name": name, "status": "failed" if i == 0 else "skipped", "detail": message if i == 0 else ""}
-            for i, (key, name) in enumerate(STAGES)]
+def _stages_stopped(message: str, done: list[dict] | None = None) -> list[dict]:
+    # stages that already finished keep their result, the next one is where it stopped, the rest never ran
+    done = list(done or [])
+    rest = STAGES[len(done):]
+    return done + [{"key": key, "name": name, "status": "failed" if i == 0 else "skipped",
+                    "detail": message if i == 0 else ""} for i, (key, name) in enumerate(rest)]
 
 
 def _store(conn: sqlite3.Connection, scan: dict) -> dict:
@@ -178,7 +181,7 @@ def submit_scan(request: Request, conn: sqlite3.Connection = Depends(db),
     started = time.perf_counter()
     scan = {"id": uuid.uuid4().hex, "label": label, "filename": filename, "sha256": None, "size_bytes": 0,
             "uploaded_by": user.username, "created_at": now_iso(), "config_version": version}
-    saved = workdir = None
+    saved = workdir = snapshot = None
     try:
         try:
             saved = upload.save(file.file, state.store.tmp_dir, limits)
@@ -225,7 +228,8 @@ def submit_scan(request: Request, conn: sqlite3.Connection = Depends(db),
         status = problem.status if rejected else 500
         scan.update(status="rejected" if rejected else "failed", score=None, level=None, finding_count=0)
         scan["result"] = {"status": scan["status"], "error": {"code": code, "message": message},
-                          "stages": _stages_stopped(message), "engine": engine.ENGINE, "config": config,
+                          "stages": _stages_stopped(message, snapshot["stages"] if snapshot else None),
+                          "engine": engine.ENGINE, "config": config,
                           "config_version": version, "manifest": None, "inventory": [], "findings": [],
                           "suppressed": [], "score": None,
                           "timing_ms": round((time.perf_counter() - started) * 1000, 1)}
