@@ -94,6 +94,9 @@ def create_app(data_dir: Path | str | None = None, *, key_file: Path | str | Non
             response.headers.setdefault(name, value)
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
+        else:
+            # pages and scripts are re-checked on every load so an updated file is never mixed with a cached old one
+            response.headers.setdefault("Cache-Control", "no-cache")
         return response
 
     app.include_router(auth_router)

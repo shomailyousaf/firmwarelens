@@ -33,9 +33,9 @@ own on first run, set `FL_ADMIN_PASSWORD`, `FL_ANALYST_PASSWORD` and
 `FL_VIEWER_PASSWORD` before starting it. To start again from an empty
 database, stop the server and delete the `data/` folder.
 
-**Connecting the pages.** The pages show sample data until `DEMO_MODE` in
-`frontend/js/config.js` is changed to `false` (Member C, integration). After
-that they use this backend.
+**Connecting the pages.** The pages in `frontend/` call this backend through
+`frontend/js/api.js` (Member C, integration). `tests/test_integration.py`
+checks that every route the pages call exists here.
 
 **Keys file.** The first start also creates two random 256-bit keys in
 `keys.json` in your user folder (`C:\Users\<you>\.firmwarelens\` on Windows,
@@ -68,7 +68,7 @@ name from the paths. Symbolic links, device files and the `__MACOSX` /
 | `upload.py` | FR-1 upload safety: size, zip checks, safe unpacking |
 | `inventory.py` | FR-1 manifest import and FR-2 file and type inventory |
 | `engine_bridge.py` | Calls the engine and checks what it returns |
-| `standin_engine.py` | Placeholder until `engine/` exists. Runs no rules, so the score is 0 |
+| `standin_engine.py` | Used only by the backend's own tests (`FL_ENGINE=standin`) or if `engine/` is missing. Runs no rules, so the score is 0 |
 | `reports.py` | JSON and PDF evidence reports |
 | `security.py` | Password hashing, sessions, rate limits |
 | `deps.py` | Signed-in user, role and CSRF checks for each route |

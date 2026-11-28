@@ -8,8 +8,8 @@ def test_frontend_pages_are_served_unchanged(server):
     from backend import settings
     home = server.http.get("/")
     assert home.status_code == 200 and "<html" in home.text.lower()
-    config = server.http.get("/js/config.js").content
-    assert config == (settings.FRONTEND_DIR / "js" / "config.js").read_bytes()
+    script = server.http.get("/js/api.js").content
+    assert script == (settings.FRONTEND_DIR / "js" / "api.js").read_bytes()
 
 
 def test_security_headers(server):

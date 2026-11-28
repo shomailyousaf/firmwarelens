@@ -2,12 +2,7 @@
 //
 // Every page calls the functions exported here; none of them calls fetch()
 // directly. If the backend renames a route or a field, this is the one place
-// to change.
-//
-// While DEMO_MODE is true (js/config.js) nothing is sent anywhere: requests
-// are answered in the browser by js/demo.js from sample data.
-import { DEMO_MODE } from "./config.js";
-import { demoRequest } from "./demo.js";
+// to change. Routes and error codes are listed in backend/README.md.
 
 let csrfToken = null;
 
@@ -38,21 +33,15 @@ async function request(method, path, { json, form, raw = false, redirectOn401 = 
   if (method !== "GET" && csrfToken) headers["X-CSRF-Token"] = csrfToken;
 
   let response;
-  let data = null;
-  if (DEMO_MODE) {
-    const answer = await demoRequest(method, path, { json, form });
-    response = { ok: answer.status < 400, status: answer.status, preview: true };
-    data = answer.data;
-    if (response.ok && raw) return new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  } else {
-    try {
-      response = await fetch(path, { method, headers, body, credentials: "same-origin" });
-    } catch {
-      throw new ApiError(0, "FL-NET-000", "The server cannot be reached. Check that it is running, then try again.");
-    }
-    if (response.ok && raw) return response.blob();
-    try { data = await response.json(); } catch { /* not JSON: handled below */ }
+  try {
+    response = await fetch(path, { method, headers, body, credentials: "same-origin" });
+  } catch {
+    throw new ApiError(0, "FL-NET-000", "The server cannot be reached. Check that it is running, then try again.");
   }
+  if (response.ok && raw) return response.blob();
+
+  let data = null;
+  try { data = await response.json(); } catch { /* not JSON: handled below */ }
 
   if (!response.ok) {
     const err = (data && data.error) || {};
@@ -120,6 +109,7 @@ export const api = {
   getConfig: () => request("GET", "/api/admin/config"),
   saveConfig: (config) => request("PUT", "/api/admin/config", { json: { config } }),
   listAudit: (filters) => request("GET", "/api/admin/audit" + query(filters)),
+  verifyAudit: () => request("GET", "/api/admin/audit/verify"),
   listUsers: async () => (await request("GET", "/api/admin/users")).items,
   createUser: (user) => request("POST", "/api/admin/users", { json: user }),
   updateUser: (id, changes) => request("PATCH", "/api/admin/users/" + encodeURIComponent(id), { json: changes }),

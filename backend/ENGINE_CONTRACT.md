@@ -16,7 +16,7 @@ RULES = [
     {"id": "SEC-001", "name": "Private key in image", "category": "secrets",
      "severity": "critical", "confidence": "high",
      "description": "A PEM private key block is stored in the firmware."},
-    # the other rules, same as frontend/js/demo-data.js
+    # the other rules: see engine/rules.py
 ]
 
 def analyse(root: Path, config: dict, inventory: list, manifest: dict) -> dict:
