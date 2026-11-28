@@ -1,4 +1,11 @@
-"""The detection rules (the catalogue). Same ids, names and severities as the pages expect."""
+"""The detection rules (the catalogue). Same ids, names and severities as the pages expect.
+
+Each rule also carries what makes results reproducible and explainable:
+  threshold       exactly when the rule fires (numbers match the default settings)
+  reason          why a match matters
+  set_aside_when  which harmless matches are listed under "suppressed" instead of "findings"
+engine/DETECTION_RULES.md is generated from this list (python -m engine.rules_file).
+"""
 
 RULES = [
     {
@@ -8,6 +15,9 @@ RULES = [
         "severity": "high",
         "confidence": "high",
         "description": "A file's SHA-256 does not match the value declared in manifest.json.",
+        "threshold": "The SHA-256 measured for a file differs from the one declared for the same path in manifest.json. Skipped if there is no manifest or it declares no hashes.",
+        "reason": "A file that changed after the manifest was written may have been tampered with or replaced.",
+        "set_aside_when": "Nothing. A hash is either equal or not.",
     },
     {
         "id": "MAN-002",
@@ -16,6 +26,9 @@ RULES = [
         "severity": "low",
         "confidence": "high",
         "description": "The snapshot contains a file that manifest.json does not declare.",
+        "threshold": "A file is present in the snapshot but its path is not declared in manifest.json. Skipped if there is no manifest or it declares no hashes. manifest.json itself is never reported.",
+        "reason": "An undeclared file may have been added after the image was approved.",
+        "set_aside_when": "Nothing. Undeclared files are always reported.",
     },
     {
         "id": "ENT-001",
@@ -24,6 +37,9 @@ RULES = [
         "severity": "medium",
         "confidence": "medium",
         "description": "A binary has entropy at or above the threshold and is not a known compressed format.",
+        "threshold": "Entropy of at least 7.2 bits per byte (setting entropy_threshold) on a file of at least 1024 bytes (setting entropy_min_bytes) whose type is elf or binary.",
+        "reason": "Packed or encrypted programs hide their contents from every other check, so they need a human look.",
+        "set_aside_when": "Known compressed formats (zip, gzip, bzip2, xz, zstd, squashfs, png, jpeg, gif) are compressed on purpose. Text files are never called packed.",
     },
     {
         "id": "STR-001",
@@ -32,6 +48,9 @@ RULES = [
         "severity": "low",
         "confidence": "medium",
         "description": "A script or config refers to a fixed public IP address.",
+        "threshold": "A dotted IPv4 address (four numbers from 0 to 255) in a text file, or in the readable strings of a program, that is a public address.",
+        "reason": "A fixed public address ties the device to a server the owner may not control and cannot be changed without a new image.",
+        "set_aside_when": "Private, loopback, link-local, reserved and multicast addresses; an address right after a version label (version, ver, build ...); a commented line in a config or script.",
     },
     {
         "id": "STR-002",
@@ -40,6 +59,9 @@ RULES = [
         "severity": "info",
         "confidence": "medium",
         "description": "A file refers to an http:// address, which is not encrypted in transit.",
+        "threshold": "An http:// address (not https) in a text file, or in the readable strings of a program. At most 5 distinct addresses are listed per program.",
+        "reason": "Traffic to an http:// address is not encrypted, so it can be read or changed on the way.",
+        "set_aside_when": "localhost, loopback, example.com/.net/.org, .test, .local and similar documentation or local hosts; XML namespace names such as www.w3.org; a commented line in a config or script.",
     },
     {
         "id": "SEC-001",
@@ -48,6 +70,9 @@ RULES = [
         "severity": "critical",
         "confidence": "high",
         "description": "A PEM private key block is stored in the firmware.",
+        "threshold": "A PEM header line '-----BEGIN ... PRIVATE KEY-----' (RSA, EC, OPENSSH, ENCRYPTED or plain) in a text file or in the readable strings of a program. Only the header is shown, never key data.",
+        "reason": "Every device with this image shares the key, so one leak exposes all of them.",
+        "set_aside_when": "Nothing. Public keys and certificates have different headers and are not matched.",
     },
     {
         "id": "SEC-002",
@@ -56,6 +81,9 @@ RULES = [
         "severity": "high",
         "confidence": "medium",
         "description": "A password, secret, token or API key is assigned a literal value.",
+        "threshold": "A name that ends in password, passwd, secret, secret_key, token or api_key (any case, - or _ allowed), followed by = or :, with a non-empty value in a text file.",
+        "reason": "Anyone who can download the firmware can read the value and use it.",
+        "set_aside_when": "A commented line in a config or script; placeholder values (CHANGE_ME, <your-token-here>, YOUR_API_KEY, ${VAR}, $VAR, true, none, xxxx ...); empty values.",
     },
     {
         "id": "SEC-003",
@@ -64,6 +92,9 @@ RULES = [
         "severity": "high",
         "confidence": "high",
         "description": "A string matches the format of a cloud provider access key id.",
+        "threshold": "A string of 20 characters that starts with AKIA or ASIA followed by 16 capital letters or digits, in a text file or in the readable strings of a program.",
+        "reason": "A cloud access key id lets someone start using the owner's cloud account.",
+        "set_aside_when": "The published documentation examples (AKIAIOSFODNN7EXAMPLE and any key ending in EXAMPLE). Commented lines are NOT set aside: a leaked key stays leaked.",
     },
     {
         "id": "CRED-001",
@@ -72,6 +103,9 @@ RULES = [
         "severity": "critical",
         "confidence": "high",
         "description": "An account in passwd or shadow has no password set.",
+        "threshold": "In a file named passwd or shadow, an account whose password field (the second field) is empty.",
+        "reason": "An account with no password can be logged into by anyone.",
+        "set_aside_when": "Locked accounts (*, !, !!) and 'x' (password kept in shadow) are not empty. Commented lines are skipped.",
     },
     {
         "id": "CRED-002",
@@ -80,6 +114,9 @@ RULES = [
         "severity": "high",
         "confidence": "high",
         "description": "An account uses a DES or MD5 password hash, which is quick to crack.",
+        "threshold": "In a file named passwd or shadow, a password field that starts with $1$ or $apr1$ (MD5) or is a 13-character classic DES hash.",
+        "reason": "These hashes can be cracked in seconds or minutes with ordinary hardware.",
+        "set_aside_when": "Locked accounts and modern hashes ($5$, $6$, $y$ ...). Commented lines are skipped.",
     },
     {
         "id": "CFG-001",
@@ -88,6 +125,9 @@ RULES = [
         "severity": "medium",
         "confidence": "high",
         "description": "sshd_config sets PermitRootLogin yes.",
+        "threshold": "In a file named sshd_config, a line that sets PermitRootLogin to yes (any case, with space or =).",
+        "reason": "Root can then be attacked directly over the network with password guesses.",
+        "set_aside_when": "Other values (no, prohibit-password, without-password); a commented line.",
     },
     {
         "id": "CFG-002",
@@ -96,6 +136,9 @@ RULES = [
         "severity": "high",
         "confidence": "high",
         "description": "sshd_config sets PermitEmptyPasswords yes.",
+        "threshold": "In a file named sshd_config, a line that sets PermitEmptyPasswords to yes.",
+        "reason": "Accounts without a password can then log in over SSH.",
+        "set_aside_when": "Other values; a commented line.",
     },
     {
         "id": "CFG-003",
@@ -104,6 +147,9 @@ RULES = [
         "severity": "high",
         "confidence": "high",
         "description": "inetd.conf starts a telnet service.",
+        "threshold": "In a file named inetd.conf, a line whose service is telnet or that runs telnetd or in.telnetd.",
+        "reason": "Telnet sends passwords and commands in clear text.",
+        "set_aside_when": "A commented line.",
     },
     {
         "id": "START-001",
@@ -112,6 +158,9 @@ RULES = [
         "severity": "high",
         "confidence": "high",
         "description": "A startup script launches telnetd or a listening netcat shell.",
+        "threshold": "In a startup script (etc/init.d/*, etc/rc*, etc/inittab), a command that starts telnetd, or a netcat (nc, ncat, netcat) that listens (-l) and runs a program (-e or -c).",
+        "reason": "A remote shell at every boot gives anyone on the network a way in.",
+        "set_aside_when": "A commented-out line ('the line is commented out, so it does not run'). Names that only appear as an argument, such as -x /usr/sbin/telnetd or an echo, are not commands. A listening netcat that runs nothing is not a shell.",
     },
     {
         "id": "START-002",
@@ -120,6 +169,9 @@ RULES = [
         "severity": "critical",
         "confidence": "high",
         "description": "A startup script downloads a file and runs it.",
+        "threshold": "In a startup script, wget or curl piped into sh/bash/ash/ksh, or a file downloaded with wget, curl, tftp or ftpget (saved with -O, -o or -l) and then started on the same or a later line.",
+        "reason": "The device would run whatever the remote server sends at every boot.",
+        "set_aside_when": "A commented-out line. A download that is only saved and never started is not reported.",
     },
     {
         "id": "START-003",
@@ -128,5 +180,8 @@ RULES = [
         "severity": "medium",
         "confidence": "medium",
         "description": "A startup script runs a program from /tmp, /var/tmp or /dev/shm.",
+        "threshold": "In a startup script, a command that starts a program located in /tmp, /var/tmp or /dev/shm.",
+        "reason": "Any process can write to these folders, so an attacker can put a program there and have it started at boot.",
+        "set_aside_when": "A commented-out line. Folders used only as arguments (cd /tmp, chmod +x /tmp/x, > /tmp/log) do not run anything.",
     },
 ]
