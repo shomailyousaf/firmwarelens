@@ -9,6 +9,7 @@ from .db import now_iso
 
 NOTE = "Evidence is masked. No file contents are included."
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+SUPPRESSED_SHOWN = 60
 
 
 def as_json(scan: dict, summary: dict, username: str) -> dict:
@@ -104,6 +105,22 @@ def as_pdf(scan: dict, username: str) -> bytes:
                 table.row([_t(row["rule_id"]), _t(row["rule_name"]), _t(row["severity"]), str(row["hits"]),
                            str(row["counted"]), str(row["points"])])
 
+    # what a reviewer needs to reproduce the decision: the settings the score was worked out with
+    config = result.get("config") or {}
+    thresholds, weights = config.get("level_thresholds") or {}, config.get("severity_weights") or {}
+    heading("Settings used for this decision")
+    pairs([
+        ("Configuration", f"version {scan['config_version']}"),
+        ("Risk levels", f"medium from {thresholds.get('medium', '-')}, high from {thresholds.get('high', '-')}, "
+                        f"critical from {thresholds.get('critical', '-')}"),
+        ("Points per finding", ", ".join(f"{name} {weights[name]}" for name in ("critical", "high", "medium", "low", "info")
+                                         if name in weights) or "-"),
+        ("Counted per rule", f"at most {config.get('max_hits_per_rule', '-')} findings"),
+        ("Packed-file check", f"entropy of {config.get('entropy_threshold', '-')} bits per byte or more, "
+                              f"on files of at least {config.get('entropy_min_bytes', '-')} bytes"),
+        ("Rules switched off", ", ".join(config.get("disabled_rules") or []) or "none"),
+    ])
+
     heading(f"Findings ({len(result['findings'])})")
     if not result["findings"]:
         para("No findings. Every enabled rule ran and none matched.")
@@ -119,6 +136,20 @@ def as_pdf(scan: dict, username: str) -> bytes:
         para(f"Evidence: {f['evidence']}", mono=True)
         para(f"Why: {f['reason']}")
         para(f"What to do: {f['recommendation']}   (confidence: {f['confidence']})")
+
+    suppressed = result.get("suppressed") or []
+    heading(f"Matches set aside ({len(suppressed)})")
+    if suppressed:
+        para("These looked like a match but were not reported, for the reason shown. They do not affect the score.",
+             color=90)
+        for item in suppressed[:SUPPRESSED_SHOWN]:
+            where = f"{item['path']} : line {item['line']}" if item.get("line") else item["path"]
+            para(f"{item['rule_id']}  {where}", mono=True, color=60)
+            para(item.get("reason", ""))
+        if len(suppressed) > SUPPRESSED_SHOWN:
+            para(f"First {SUPPRESSED_SHOWN} of {len(suppressed)} shown. The JSON export lists them all.", color=90)
+    else:
+        para("None.")
 
     heading("Analysis stages")
     for i, stage in enumerate(result["stages"], start=1):
@@ -136,4 +167,8 @@ def as_pdf(scan: dict, username: str) -> bytes:
                        _t(item["sha256"][:16])])
     if len(inventory) > len(shown):
         para(f"First {len(shown)} of {len(inventory)} files shown. The JSON export lists them all.", color=90)
+    skipped = manifest.get("skipped") or []
+    if skipped:
+        para(f"{len(skipped)} archive entries were not unpacked (for example symbolic links). "
+             "They are listed in the JSON export.", color=90)
     return bytes(pdf.output())
