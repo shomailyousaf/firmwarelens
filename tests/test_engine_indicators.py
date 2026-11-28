@@ -14,8 +14,16 @@ from testdata import build_testdata as td
 ALL_FIRMWARE = list(td.BUILDERS)
 
 
+INDICATOR_RULES = {"ENT-001", "STR-001", "STR-002"}
+
+
 def only(result, rule_id):
     return [f for f in result["findings"] if f["rule_id"] == rule_id]
+
+
+def indicators_only(items):
+    """The checks module (step 4) adds its own findings; these tests look at the indicator rules only."""
+    return [item for item in items if item["rule_id"] in INDICATOR_RULES]
 
 
 # ----------------------------------------------------------------------------- T3: packed files
@@ -66,18 +74,18 @@ def test_a_disabled_rule_does_not_run_and_leaves_no_trace(tmp_path):
 
 def test_plain_http_url_is_flagged_and_its_reserved_ip_is_set_aside(tmp_path):
     result = scan_firmware(tmp_path, "startup_gateway")
-    assert pairs(result["findings"]) == {("STR-002", "etc/init.d/rcS", 5)}
-    url = result["findings"][0]
+    assert pairs(indicators_only(result["findings"])) == {("STR-002", "etc/init.d/rcS", 5)}
+    url = indicators_only(result["findings"])[0]
     assert url["evidence"] == "http://203.0.113.50/update.sh" and url["severity"] == "info"
     assert url["reason"] == "The address uses http://, so traffic to it is not encrypted."
-    assert [(s["rule_id"], s["line"], s["reason"]) for s in result["suppressed"]] == [
+    assert [(s["rule_id"], s["line"], s["reason"]) for s in indicators_only(result["suppressed"])] == [
         ("STR-001", 5, "203.0.113.50 is a private, local or reserved address")]
 
 
 def test_every_look_alike_in_the_false_positive_folder_is_set_aside(tmp_path):
     result = scan_firmware(tmp_path, "false_positives")
     assert result["findings"] == []
-    assert {(s["rule_id"], s["path"], s["line"], s["reason"]) for s in result["suppressed"]} == {
+    assert {(s["rule_id"], s["path"], s["line"], s["reason"]) for s in indicators_only(result["suppressed"])} == {
         ("STR-001", "etc/app.conf", 5, "192.168.1.1 is a private, local or reserved address"),
         ("STR-001", "etc/app.conf", 6, "255.255.255.0 is a private, local or reserved address"),
         ("STR-001", "etc/app.conf", 7, "1.2.3.4 follows a version label"),
