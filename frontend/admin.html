@@ -62,8 +62,8 @@
         <legend>Upload limit</legend>
         <div class="settings-grid">
           <div><label class="form-label" for="max_upload_mb">Largest upload</label>
-            <input class="form-control" id="max_upload_mb" type="number" min="1" max="50" required>
-            <div class="form-text">Megabytes, 1 to 50.</div></div>
+            <input class="form-control" id="max_upload_mb" type="number" min="1" max="100" required>
+            <div class="form-text">Megabytes, 1 to 100.</div></div>
         </div>
       </fieldset>
       <fieldset>
@@ -145,6 +145,7 @@
     <div class="table-foot">
       <p id="audit-count"></p>
       <div class="btn-group-gap">
+        <button id="audit-verify" class="btn btn-outline-primary" type="button">Check log integrity</button>
         <button id="audit-prev" class="btn btn-outline-secondary" type="button">Newer</button>
         <button id="audit-next" class="btn btn-outline-secondary" type="button">Older</button>
       </div>

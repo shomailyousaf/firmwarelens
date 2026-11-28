@@ -298,7 +298,7 @@ if (user) {
       setupTabs(document.getElementById("tabs"));
     }
   } catch (error) {
-    document.getElementById("title").textContent = "Scan not found";
+    document.getElementById("title").textContent = error.status === 404 ? "Scan not found" : "This scan could not be shown";
     document.getElementById("verdict").hidden = true;
     document.getElementById("stages").closest("section").hidden = true;
     showError(message, error);

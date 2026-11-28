@@ -189,6 +189,21 @@ $("audit-actor").addEventListener("input", (e) => {
   timer = setTimeout(() => { audit.actor = e.target.value.trim().toLowerCase(); audit.offset = 0; loadAudit(); }, 250);
 });
 $("audit-filters").addEventListener("submit", (event) => event.preventDefault());
+// Every audit entry is signed together with the one before it. This asks the
+// server to re-check the whole chain, so an edited or deleted entry shows up.
+$("audit-verify").addEventListener("click", async (event) => {
+  event.target.disabled = true;
+  try {
+    const result = await api.verifyAudit();
+    if (result.ok) {
+      showMessage(message, "success", `Audit log intact: all ${result.rows_checked} entries match their signatures.`);
+    } else {
+      showMessage(message, "danger",
+        `The audit log has been changed: entry ${result.first_bad_id} does not match its signature. The ${result.rows_checked} entries before it are intact.`);
+    }
+  } catch (error) { showError(message, error); }
+  event.target.disabled = false;
+});
 $("audit-prev").addEventListener("click", () => { audit.offset = Math.max(0, audit.offset - AUDIT_PAGE); loadAudit(); });
 $("audit-next").addEventListener("click", () => { audit.offset += AUDIT_PAGE; loadAudit(); });
 
