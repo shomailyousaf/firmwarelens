@@ -21,7 +21,7 @@ _DOC_DOMAINS = ("example.com", "example.net", "example.org")
 _DOC_SUFFIXES = (".example", ".test", ".invalid", ".localhost", ".local", ".localdomain")
 _NAMESPACE_HOSTS = {"www.w3.org", "schemas.xmlsoap.org", "purl.org", "schemas.microsoft.com", "ns.adobe.com"}
 
-BINARY_URL_LIMIT = 5        # most distinct URLs listed per program, so one big file can't flood a report
+BINARY_URL_LIMIT = 5        
 
 
 def _clean_url(raw: str) -> str:

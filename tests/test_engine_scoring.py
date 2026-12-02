@@ -22,7 +22,7 @@ def config(**changes):
     return new
 
 
-# ----------------------------------------------------------------------------- the five folders (sample data)
+# the five folders 
 
 @pytest.mark.parametrize("name, value, raw, level", [
     ("clean_router", 0, 0, "low"),
@@ -70,7 +70,7 @@ def test_the_score_stage_reports_the_result(tmp_path):
     engine_bridge.normalise(result, engine)
 
 
-# ----------------------------------------------------------------------------- the rules of the sum
+# the rules of the sum
 
 def test_no_findings_scores_zero():
     score = scoring.score([], CONFIG)

@@ -7,10 +7,9 @@ from pathlib import Path, PurePosixPath
 from .common import (BINARY_TYPES, TEXT_TYPES, is_comment, make_finding, make_suppressed,
                      numbered_lines, printable_strings, read_file)
 
-BINARY_HIT_LIMIT = 5        # most hits listed per rule inside one program so one big file can nott flood a report
+BINARY_HIT_LIMIT = 5        
 
-# ------------------------------------------------------------------------------------ wording
-# reason and recommendation shown for each rule
+
 WORDING = {
     "SEC-001": ("A PEM private key header was found.",
                 "Remove the key and rotate it. Every device with this image shares it."),
@@ -135,7 +134,7 @@ def _check_private_key(path: str, number: int | None, text: str, findings: list,
         findings.append(_finding("SEC-001", path, number, match.group(0)))      
 
 
-# ------------------------------------------------------------------------------------ CRED-001/2
+
 
 ACCOUNT_FILES = {"passwd", "shadow", "master.passwd", "passwd-", "shadow-"}
 _DES_HASH = re.compile(r"^[./0-9A-Za-z]{13}$")
@@ -160,7 +159,7 @@ def _check_accounts(path: str, lines: list, want: set, findings: list) -> None:
                 findings.append(_finding("CRED-002", path, number, f"{user}:{secret[:2]}******", name=user, what="a DES"))
 
 
-# ------------------------------------------------------------------------------------ CFG-001/2/3
+
 
 def _setting(text: str) -> tuple[str, str]:
     """'PermitRootLogin yes' or 'PermitRootLogin=yes' -> ('permitrootlogin', 'yes')."""
@@ -199,7 +198,7 @@ def _check_inetd(path: str, lines: list, findings: list, suppressed: list) -> No
                 findings.append(_finding("CFG-003", path, number, _shorten(line)))
 
 
-# ------------------------------------------------------------------------------------ START-001/2/3
+
 
 
 _CMD = r"(?:^|[;&|(`]|\b(?:exec|nohup|busybox|sudo|sh|bash|ash|then|do|else)\b)\s*"
@@ -273,7 +272,7 @@ def _check_startup(path: str, lines: list, want: set, findings: list, suppressed
                 hit("START-002", where, original, False)
 
 
-# ------------------------------------------------------------------------------------ MAN-001/2
+
 
 def _manifest_rules(inventory: list, manifest: dict, want: set, findings: list) -> bool:
     """Returns False when there was nothing to compare against."""
@@ -294,7 +293,7 @@ def _manifest_rules(inventory: list, manifest: dict, want: set, findings: list) 
     return True
 
 
-# ------------------------------------------------------------------------------------ the entry point
+
 
 ALL_RULES = ("SEC-001", "SEC-002", "SEC-003", "CRED-001", "CRED-002", "CFG-001", "CFG-002", "CFG-003",
              "START-001", "START-002", "START-003", "MAN-001", "MAN-002")
@@ -316,7 +315,7 @@ def run(root: Path, config: dict, inventory: list, manifest: dict, disabled: set
         if item["category"] == "manifest":
             continue
         is_text = kind in TEXT_TYPES
-        is_program = kind in BINARY_TYPES and item["entropy"] < threshold      # packed data has no readable text
+        is_program = kind in BINARY_TYPES and item["entropy"] < threshold      
         if not (is_text or is_program):
             continue
         if is_program and not want & {"SEC-001", "SEC-003"}:

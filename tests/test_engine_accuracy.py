@@ -22,7 +22,7 @@ def folder(report, name):
     return next(row for row in report["folders"] if row["name"] == name)
 
 
-# ----------------------------------------------------------------------------- accuracy
+
 
 @pytest.mark.parametrize("name", ALL_FIRMWARE)
 def test_every_planted_problem_is_found_and_nothing_else(report, name):
@@ -68,7 +68,7 @@ def test_the_measurement_notices_a_missed_problem():
     assert switched_off["recall"] == "88.2%"
 
 
-# ----------------------------------------------------------------------------- the helpers
+
 
 def test_compare_splits_into_true_false_positives_and_false_negatives():
     expected = {("A-1", "a", 1), ("B-1", "b", None)}
@@ -88,7 +88,7 @@ def test_the_specification_has_17_planted_problems_and_12_look_alikes():
     assert set(acc.EXPECTED_FINDINGS) == set(ALL_FIRMWARE)
 
 
-# ----------------------------------------------------------------------------- speed
+
 
 def test_the_five_folders_are_scanned_in_well_under_a_second_each(report):
     assert all(row["max_ms"] < 5000 for row in report["folders"])
@@ -96,12 +96,12 @@ def test_the_five_folders_are_scanned_in_well_under_a_second_each(report):
 
 def test_a_big_folder_is_scanned_correctly_and_far_inside_the_120_second_limit(big):
     assert big["files"] == acc.BIG_TEXT_FILES + acc.BIG_PROGRAMS
-    assert big["tp"] and big["fp"] == [] and big["fn"] == []          # the 4 planted passwords, nothing else
+    assert big["tp"] and big["fp"] == [] and big["fn"] == []         
     assert len(big["tp"]) == 4
     assert big["max_ms"] < 30_000
 
 
-# ----------------------------------------------------------------------------- the report
+
 
 def test_t1_to_t3_rows_pass(report):
     rows = acc.t_rows(report)

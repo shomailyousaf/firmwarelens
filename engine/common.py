@@ -9,10 +9,10 @@ from .rules import RULES
 
 RULE_BY_ID = {rule["id"]: rule for rule in RULES}
 
-# the most bytes read from one file; bigger files are checked only up to this point and reported as such
+
 MAX_READ_BYTES = 2 * 1024 * 1024
 
-TEXT_TYPES = {"text", "script"}            # file types the backend decides from the first bytes
+TEXT_TYPES = {"text", "script"}            
 BINARY_TYPES = {"elf", "binary"}
 KNOWN_COMPRESSED = {"zip", "gzip", "bzip2", "xz", "zstd", "squashfs", "png", "jpeg", "gif"}
 
@@ -36,8 +36,7 @@ def make_suppressed(rule_id: str, path: str, line: int | None, reason: str) -> d
 
 
 def read_file(root: Path, relative: str, limit: int = MAX_READ_BYTES) -> tuple[bytes, bool] | None:
-    """Returns (bytes, was_cut_short), or None if the file is missing, unreadable, a link,
-    or somehow outside the snapshot folder."""
+    
     try:
         target = root / relative
         if target.is_symlink():
@@ -53,7 +52,7 @@ def read_file(root: Path, relative: str, limit: int = MAX_READ_BYTES) -> tuple[b
 
 
 def numbered_lines(data: bytes) -> Iterator[tuple[int, str]]:
-    """(line number from 1, text) the way an editor counts: split on \\n only, \\r removed."""
+ 
     text = data.decode("utf-8", errors="replace")
     for number, line in enumerate(text.split("\n"), start=1):
         yield number, line.rstrip("\r")
@@ -64,5 +63,5 @@ def is_comment(line: str) -> bool:
 
 
 def printable_strings(data: bytes) -> list[str]:
-    """Readable text inside a binary, like the Unix `strings` tool (6 or more printable characters)."""
+   
     return [run.decode("ascii") for run in _PRINTABLE_RUN.findall(data)]

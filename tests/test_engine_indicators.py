@@ -25,7 +25,7 @@ def indicators_only(items):
     return [item for item in items if item["rule_id"] in INDICATOR_RULES]
 
 
-# ----------------------------------------------------------------------------- T3: packed files
+#  T3: packed files
 
 def test_t3_packed_files_are_flagged(tmp_path):
     result = scan_firmware(tmp_path, "packed_sensor")
@@ -55,13 +55,13 @@ def test_t3_threshold_comes_from_the_settings(tmp_path):
 
 def test_t3_small_files_are_skipped(tmp_path):
     result = scan_firmware(tmp_path, "packed_sensor", entropy_min_bytes=15000)
-    assert [f["path"] for f in only(result, "ENT-001")] == ["usr/bin/sensord"]      # 16400 bytes, blob is 12000
+    assert [f["path"] for f in only(result, "ENT-001")] == ["usr/bin/sensord"]     
 
 
 def test_t3_text_is_never_called_packed_even_with_a_low_threshold(tmp_path):
     result = scan_firmware(tmp_path, "clean_router", entropy_threshold=3.0)
     flagged = {f["path"] for f in only(result, "ENT-001")}
-    assert flagged == {"bin/busybox", "sbin/httpd"}              # programs at about 3.9, but no text files
+    assert flagged == {"bin/busybox", "sbin/httpd"}             
 
 
 def test_a_disabled_rule_does_not_run_and_leaves_no_trace(tmp_path):
@@ -69,7 +69,7 @@ def test_a_disabled_rule_does_not_run_and_leaves_no_trace(tmp_path):
     assert result["findings"] == [] and result["suppressed"] == []
 
 
-# ----------------------------------------------------------------------------- strings, sample folders
+#  strings, sample folders
 
 def test_plain_http_url_is_flagged_and_its_reserved_ip_is_set_aside(tmp_path):
     result = scan_firmware(tmp_path, "startup_gateway")
@@ -94,7 +94,7 @@ def test_every_look_alike_in_the_false_positive_folder_is_set_aside(tmp_path):
     }
 
 
-# ----------------------------------------------------------------------------- STR-001 edge cases
+# STR-001 edge cases
 
 @pytest.mark.parametrize("content, expected", [
     ("server=8.8.8.8\n", "8.8.8.8"),
@@ -153,10 +153,10 @@ def test_the_same_address_twice_on_one_line_is_listed_once(tmp_path):
     assert [f["evidence"] for f in only(result, "STR-001")] == ["8.8.8.8", "1.1.1.1"]
 
 
-# ----------------------------------------------------------------------------- STR-002 edge cases
+#  STR-002 edge cases
 
 @pytest.mark.parametrize("url", [
-    "http://192.168.1.1/admin",          # a LAN address is still unencrypted
+    "http://192.168.1.1/admin",         
     "http://update.vendor.net/fw.bin",
     "HTTP://Update.Vendor.NET/fw.bin",
 ])
@@ -225,7 +225,7 @@ def test_packed_data_is_not_searched_for_text(tmp_path):
     assert only(result, "STR-002") == [] and len(only(result, "ENT-001")) == 1
 
 
-# ----------------------------------------------------------------------------- robustness
+#  robustness
 
 def test_a_missing_file_is_reported_not_fatal(tmp_path):
     entry = {"path": "etc/gone.conf", "size": 10, "sha256": "0" * 64, "type": "text",
@@ -265,12 +265,12 @@ def test_findings_are_sorted_by_file_then_line(tmp_path):
         ("etc/a.conf", 2), ("etc/a.conf", 3), ("etc/b.conf", 1)]
 
 
-# ----------------------------------------------------------------------------- contract with the backend
+#  contract with the backend
 
 @pytest.mark.parametrize("name", ALL_FIRMWARE)
 def test_backend_accepts_what_the_engine_returns(tmp_path, name):
     result = scan_firmware(tmp_path, name)
-    cleaned = engine_bridge.normalise(result, engine)            # raises if anything is malformed
+    cleaned = engine_bridge.normalise(result, engine)           
     assert len(cleaned["findings"]) == len(result["findings"])
     assert [s["key"] for s in cleaned["stages"]] == ["indicators", "checks", "score"]
 

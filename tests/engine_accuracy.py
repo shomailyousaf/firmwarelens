@@ -14,11 +14,7 @@ from testdata import build_testdata as td
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "engine" / "ACCURACY_RESULTS.md"
-REPEAT = 5                      # every folder is scanned this many times and the median time is reported
-
-# ------------------------------------------------------------------------------ the specification
-# What each test folder is MEANT to contain: (rule, file, line). This is written down here by hand,
-# not taken from the engine's output, so the engine is judged against something it did not produce.
+REPEAT = 5                     
 EXPECTED_FINDINGS = {
     "clean_router": set(),
     "secrets_camera": {
@@ -35,8 +31,7 @@ EXPECTED_FINDINGS = {
     "false_positives": set(),
 }
 
-# The look-alikes in false_positives: harmless, so they must NOT be findings, but they must be listed
-# as set aside (with a reason) so nothing is dropped silently.
+
 EXPECTED_SET_ASIDE = {
     ("STR-001", "etc/app.conf", 5), ("STR-001", "etc/app.conf", 6), ("STR-001", "etc/app.conf", 7),
     ("STR-002", "usr/share/README", 1),
@@ -45,7 +40,7 @@ EXPECTED_SET_ASIDE = {
     ("SEC-002", "etc/app.conf", 3), ("SEC-002", "etc/app.conf", 4),
     ("START-001", "etc/init.d/rcS", 3), ("SEC-003", "usr/share/README", 2)}
 
-# The three tests of the project list: which folder, and what they must show.
+
 T_TESTS = [
     ("T1 planted secrets", "secrets_camera", "all 8 planted secrets and weak settings found, masked"),
     ("T2 suspicious startup entries", "startup_gateway", "all 7 startup, telnet and manifest findings"),
@@ -57,7 +52,7 @@ BIG_PROGRAMS = 20
 BIG_PLANTED = {("SEC-002", f"etc/conf.d/app{i:03}.conf", 3) for i in (7, 107, 207, 307)}
 
 
-# ------------------------------------------------------------------------------ small helpers
+#  small helper functions
 
 def key(item: dict) -> tuple:
     return (item["rule_id"], item["path"], item["line"])
@@ -68,7 +63,7 @@ def sort_key(item: tuple) -> tuple:
 
 
 def compare(expected: set, found: set) -> dict:
-    """Splits the two sets into true positives, false positives and false negatives."""
+   
     return {"tp": sorted(expected & found, key=sort_key),
             "fp": sorted(found - expected, key=sort_key),
             "fn": sorted(expected - found, key=sort_key)}
@@ -77,18 +72,18 @@ def compare(expected: set, found: set) -> dict:
 def pct(part: int, whole: int) -> str:
     return "n/a" if whole == 0 else f"{100 * part / whole:.1f}%"
 
-
+#returns total time
 def engine_ms(result: dict) -> float:
-    """Time the engine itself took: the sum of its three stages (indicators, checks, score)."""
+   
     return sum(stage["ms"] for stage in result["stages"])
 
 
 def size_of(content) -> int:
     return len(content if isinstance(content, bytes) else content.encode("utf-8"))
 
-
+#scans multiple time to check performance
 def _scan_repeatedly(run, repeat: int):
-    """Calls run(folder) `repeat` times, each in a fresh temporary folder. Returns last result and the times."""
+   
     times = []
     result = None
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -98,10 +93,10 @@ def _scan_repeatedly(run, repeat: int):
     return result, times
 
 
-# ------------------------------------------------------------------------------ the big folder (speed)
+
 
 def big_firmware() -> dict:
-    """400 small config files and 20 programs (about 1.6 MB) with 4 planted passwords, built the same way every time."""
+  
     files = {}
     for number in range(BIG_TEXT_FILES):
         lines = [f"# generated file {number}", f"name=device{number}", "mode=auto", "timeout=30"]
@@ -125,7 +120,7 @@ def measure_big(repeat: int = 3) -> dict:
             "found": found, **compare(BIG_PLANTED, found)}
 
 
-# ------------------------------------------------------------------------------ the measurement
+
 
 def measure(repeat: int = REPEAT, **config_changes) -> dict:
     """Scans the five folders. config_changes (for example disabled_rules=[...]) go to the engine settings."""
@@ -165,7 +160,7 @@ def measure(repeat: int = REPEAT, **config_changes) -> dict:
             "rules": dict(sorted(rules.items())), "untested_rules": untested, "set_aside": set_aside}
 
 
-# ------------------------------------------------------------------------------ the Markdown report
+
 
 def t_rows(report: dict) -> list:
     """T1-T3 as rows: test, folder, expected, actual, PASS or FAIL."""

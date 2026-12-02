@@ -28,7 +28,7 @@ def evidence(result, rule_id):
     return [f["evidence"] for f in only(result, rule_id)]
 
 
-# ----------------------------------------------------------------------------- T1: planted secrets
+#  T1: planted secrets
 
 def test_t1_every_planted_secret_is_found_on_the_right_line(tmp_path):
     result = scan_firmware(tmp_path, "secrets_camera")
@@ -93,7 +93,7 @@ def test_rules_in_disabled_rules_do_not_run_and_leave_no_trace(tmp_path):
     assert "SEC-002" not in {f["rule_id"] for f in one["findings"]} and len(one["findings"]) == 6
 
 
-# ----------------------------------------------------------------------------- SEC-002 edge cases
+#  SEC-002 edge cases
 
 @pytest.mark.parametrize("line, shown", [
     ("password=hunter22", "password=hu****** (8 chars)"),
@@ -133,7 +133,7 @@ def test_a_secret_in_a_text_file_outside_config_folders_is_still_found(tmp_path)
         "password=hu****** (8 chars)"]
 
 
-# ----------------------------------------------------------------------------- SEC-001 / SEC-003
+#  SEC-001 / SEC-003
 
 @pytest.mark.parametrize("header", ["RSA PRIVATE KEY", "EC PRIVATE KEY", "OPENSSH PRIVATE KEY", "PRIVATE KEY",
                                     "ENCRYPTED PRIVATE KEY"])
