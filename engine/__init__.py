@@ -1,8 +1,4 @@
-"""FirmwareLens detection engine (Member B).
 
-The backend imports this package by itself and calls analyse().
-Contract: backend/ENGINE_CONTRACT.md
-"""
 from __future__ import annotations
 
 import time

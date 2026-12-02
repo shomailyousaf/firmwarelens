@@ -1,4 +1,4 @@
-"""Checks the fake firmware itself (Member B). If these pass, the data matches what the engine tests expect."""
+
 import json
 
 import pytest
@@ -6,7 +6,7 @@ import pytest
 from backend import inventory
 from testdata import build_testdata as td
 
-THRESHOLD = 7.2          # default entropy_threshold
+THRESHOLD = 7.2          
 PACKED = {
     "packed_sensor": {"lib/modules/blob.bin", "usr/bin/sensord"},
     "false_positives": {"usr/share/help.zip", "usr/share/logo.png"},   # compressed formats, not packed

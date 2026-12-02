@@ -1,12 +1,4 @@
-"""The risk score (Member B).
 
-Plain rules, so the number can be checked by hand:
-  1. Every finding is worth the weight of its severity (info 0, low 3, medium 10, high 20, critical 35).
-  2. For one rule, at most `max_hits_per_rule` findings count, so one noisy rule cannot decide the score alone.
-  3. The points are added up (raw_points) and the total is capped at 100 (value).
-  4. The level comes from the thresholds: medium from 20, high from 45, critical from 70.
-Suppressed items are harmless matches and never add points.
-"""
 from __future__ import annotations
 
 LEVELS = ("low", "medium", "high", "critical")

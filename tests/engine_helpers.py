@@ -1,4 +1,4 @@
-"""Small helpers so engine tests can run the engine on a folder the way the backend does (Member B)."""
+
 from __future__ import annotations
 
 import copy

@@ -1,10 +1,4 @@
-"""Writes engine/DETECTION_RULES.md from the RULES list (Member B).
 
-    python -m engine.rules_file
-
-The document is generated, never typed by hand, so it can not disagree with the code.
-A test fails if the file on disk is out of date.
-"""
 from __future__ import annotations
 
 from pathlib import Path

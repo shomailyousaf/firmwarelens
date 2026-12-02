@@ -1,5 +1,4 @@
-"""FR-4 checks: secrets, accounts, SSH/inetd settings, startup scripts, manifest (Member B).
-test_t1_* is T1 "planted secrets"; test_t2_* is T2 "suspicious startup entries" in the project's test list."""
+
 import json
 
 import pytest

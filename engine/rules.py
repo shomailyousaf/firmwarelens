@@ -1,11 +1,3 @@
-"""The detection rules (the catalogue). Same ids, names and severities as the pages expect.
-
-Each rule also carries what makes results reproducible and explainable:
-  threshold       exactly when the rule fires (numbers match the default settings)
-  reason          why a match matters
-  set_aside_when  which harmless matches are listed under "suppressed" instead of "findings"
-engine/DETECTION_RULES.md is generated from this list (python -m engine.rules_file).
-"""
 
 RULES = [
     {

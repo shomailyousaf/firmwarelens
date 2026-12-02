@@ -1,12 +1,4 @@
-"""FR-3: entropy and strings (Member B).  Rules ENT-001, STR-001, STR-002.
 
-Entropy is how random a file's bytes are, from 0 to 8 bits per byte. Packed or encrypted
-programs sit close to 8; normal programs and text are far lower. The backend already measured
-it for every file, so this module only decides what counts as suspicious.
-
-Every match that is set aside as harmless goes in `suppressed` with the reason, so a reader
-can see what was ignored and why. Nothing is dropped silently.
-"""
 from __future__ import annotations
 
 import ipaddress
@@ -17,10 +9,10 @@ from urllib.parse import urlsplit
 from .common import (BINARY_TYPES, KNOWN_COMPRESSED, TEXT_TYPES, is_comment, make_finding,
                      make_suppressed, numbered_lines, printable_strings, read_file)
 
-# four numbers with dots between them, not part of a longer number or word (1.2.3.4.5, v1.2.3.4)
+
 _IP = re.compile(r"(?<![\w.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?!\w|\.\d)", re.ASCII)
 _URL = re.compile(r"http://[^\s\"'<>`)\]\\|]+", re.IGNORECASE)
-# "version", "app_version", "FW_VER" and "appVersion" count as labels; "server" and "prev" do not
+
 _VERSION_LABEL = re.compile(
     r"(?:(?i:(?<![a-z])(?:version|ver|release|rev|build|fw|firmware))"
     r"|(?<=[a-z])(?:Version|Ver|Release|Rev|Build|Firmware))[\s:=_\"'-]*$")
@@ -79,7 +71,7 @@ def _entropy_rule(inventory: list, config: dict, findings: list, suppressed: lis
         if kind in KNOWN_COMPRESSED:
             suppressed.append(make_suppressed(
                 "ENT-001", item["path"], None, f"{kind} files are compressed, so high entropy is expected"))
-        elif kind in BINARY_TYPES:      # text can never get this random, so it is never called "packed"
+        elif kind in BINARY_TYPES:      
             findings.append(make_finding(
                 "ENT-001", item["path"], None,
                 f"entropy {item['entropy']:.2f} bits/byte over {item['size']} bytes",

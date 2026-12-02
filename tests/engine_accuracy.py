@@ -1,16 +1,4 @@
-"""Accuracy and speed figures for the shared test-results table (Member B).
 
-Run it from the project folder:   python -m tests.engine_accuracy
-It scans the five test folders with the real engine, compares what was found with what the test data
-is MEANT to contain, and writes the result as tables to engine/ACCURACY_RESULTS.md.
-
-Words used (the same as in the documentation):
-  true positive   (TP)  a planted problem the engine found
-  false positive  (FP)  a finding about something that is not a problem
-  false negative  (FN)  a planted problem the engine missed
-  precision = TP / (TP + FP)   "how many findings were right"
-  recall    = TP / (TP + FN)   "how many problems were found"
-"""
 from __future__ import annotations
 
 import platform

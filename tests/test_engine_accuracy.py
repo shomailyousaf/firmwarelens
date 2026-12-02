@@ -1,5 +1,4 @@
-"""Accuracy and speed figures (Member B): false positives, false negatives and speed over the five test folders.
-The same numbers go into the shared test-results table (python -m tests.engine_accuracy)."""
+
 import pytest
 
 from engine import RULES

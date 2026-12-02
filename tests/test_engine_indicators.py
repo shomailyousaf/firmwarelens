@@ -1,5 +1,4 @@
-"""FR-3 entropy and strings: rules ENT-001, STR-001, STR-002 (Member B).
-The test_t3_* tests are T3 "packed-looking files" in the project's test list."""
+
 import copy
 
 import pytest

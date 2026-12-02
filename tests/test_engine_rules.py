@@ -1,5 +1,4 @@
-"""The rules file (Member B): every rule has a name, a threshold and a reason, and RULES agrees with the
-settings, the pages' sample data, the detection modules and the generated document."""
+
 import json
 from pathlib import Path
 

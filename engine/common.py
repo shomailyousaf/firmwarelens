@@ -1,8 +1,4 @@
-"""Helpers shared by the detection modules (Member B).
 
-The engine only ever READS files. Nothing from a firmware folder is executed, imported or opened
-with anything but a plain binary read.
-"""
 from __future__ import annotations
 
 import re

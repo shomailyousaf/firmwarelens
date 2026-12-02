@@ -1,4 +1,4 @@
-"""The risk score (Member B): severity weights, per-rule cap, 100 cap, levels, breakdown."""
+
 import copy
 
 import pytest

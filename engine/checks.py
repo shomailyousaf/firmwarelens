@@ -1,19 +1,4 @@
-"""FR-4: secret, credential, configuration, startup and manifest checks (Member B).
 
-Rules: SEC-001, SEC-002, SEC-003, CRED-001, CRED-002, CFG-001, CFG-002, CFG-003,
-       START-001, START-002, START-003, MAN-001, MAN-002.
-
-How it works, in short:
-  1. Manifest rules compare the SHA-256 the backend measured with the one manifest.json declares.
-  2. Every readable file is read once (never run). Text files are checked line by line; programs
-     are checked through the readable strings inside them, like the Unix `strings` tool.
-  3. Some checks only apply to certain files: shadow/passwd (accounts), sshd_config, inetd.conf
-     and startup scripts.
-
-Two promises:
-  * Evidence is always masked. A password, key or token never appears in a finding in full.
-  * A match that is harmless goes to `suppressed` with the reason. Nothing is dropped silently.
-"""
 from __future__ import annotations
 
 import re
@@ -22,10 +7,10 @@ from pathlib import Path, PurePosixPath
 from .common import (BINARY_TYPES, TEXT_TYPES, is_comment, make_finding, make_suppressed,
                      numbered_lines, printable_strings, read_file)
 
-BINARY_HIT_LIMIT = 5        # most hits listed per rule inside one program, so one big file can't flood a report
+BINARY_HIT_LIMIT = 5        # most hits listed per rule inside one program so one big file can nott flood a report
 
 # ------------------------------------------------------------------------------------ wording
-# reason and recommendation shown for each rule (same wording as the pages' sample data).
+# reason and recommendation shown for each rule
 WORDING = {
     "SEC-001": ("A PEM private key header was found.",
                 "Remove the key and rotate it. Every device with this image shares it."),
@@ -86,7 +71,7 @@ _PRIVATE_KEY = re.compile(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----")
 _AWS_KEY = re.compile(r"(?<![A-Za-z0-9])(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Za-z0-9])")
 _AWS_DOC_EXAMPLES = {"AKIAIOSFODNN7EXAMPLE", "AKIAI44QH8DHBEXAMPLE", "ASIAIOSFODNN7EXAMPLE"}
 
-# name = value, where the name ends in password / passwd / secret / token / api key
+# name = value, where the name ends in password or passwd or secret or token or api key
 # (so password_file=/etc/x and max_token_length=5 are not matched)
 _SECRET = re.compile(
     r"""(?P<key>[A-Za-z0-9_.-]*?(?:password|passwd|secret[_-]?key|secret|token|api[_-]?key))"""
@@ -116,7 +101,7 @@ def _check_secret_assignments(path: str, number: int, line: str, commented: bool
         value = next(part for part in (match.group("dq"), match.group("sq"), match.group("bare"))
                      if part is not None)
         if not value:
-            continue                                   # nothing assigned, so nothing hard-coded
+            continue                                   
         if commented:
             suppressed.append(make_suppressed("SEC-002", path, number, "the line is a comment"))
         elif _is_placeholder(value):
@@ -147,7 +132,7 @@ def _check_private_key(path: str, number: int | None, text: str, findings: list,
             if match.group(0) in seen:
                 continue
             seen.add(match.group(0))
-        findings.append(_finding("SEC-001", path, number, match.group(0)))      # the header only, never key data
+        findings.append(_finding("SEC-001", path, number, match.group(0)))      
 
 
 # ------------------------------------------------------------------------------------ CRED-001/2
@@ -216,8 +201,7 @@ def _check_inetd(path: str, lines: list, findings: list, suppressed: list) -> No
 
 # ------------------------------------------------------------------------------------ START-001/2/3
 
-# "a command starts here": the start of the line, after ; & | ( or `, or after exec / nohup / sh / then ...
-# This is why `[ -x /usr/sbin/telnetd ]` and `chmod +x /tmp/agent` are not treated as running a program.
+
 _CMD = r"(?:^|[;&|(`]|\b(?:exec|nohup|busybox|sudo|sh|bash|ash|then|do|else)\b)\s*"
 _PATHPREFIX = r"(?:/\S*?/)?"
 _TELNETD = re.compile(_CMD + _PATHPREFIX + r"(?:in\.)?telnetd\b")
@@ -278,7 +262,7 @@ def _check_startup(path: str, lines: list, want: set, findings: list, suppressed
         if commented:
             continue
 
-        # download on one line, run on this or a later line
+        # download on one line  run on this or a later line
         download = _DOWNLOAD.search(body)
         if download:
             saved = _SAVED_AS.search(download.group("args"))
